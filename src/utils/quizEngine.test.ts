@@ -2,8 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ALL_QUESTIONS, QUESTIONS_BY_TOPIC } from '../data/questions';
-import { TOPICS } from '../data/topics';
+import {
+  ALL_QUESTIONS,
+  CARDIO_QUESTIONS,
+  PEDIATRIE_QUESTIONS,
+  PRIMARNI_QUESTIONS,
+  QUESTIONS_BY_SUBJECT,
+  QUESTIONS_BY_TOPIC,
+} from '../data/questions';
+import {
+  CARDIO_TOPICS,
+  PEDIATRIE_TOPICS,
+  PRIMARNI_TOPICS,
+  TOPICS,
+} from '../data/topics';
 import {
   buildQuizResult,
   evaluateAnswer,
@@ -22,25 +34,67 @@ function createSeededRng(seed: number): () => number {
   };
 }
 
-test('question bank has exactly 5 topics with 70 questions each (350 total)', () => {
-  assert.equal(TOPICS.length, 5);
-  assert.equal(ALL_QUESTIONS.length, 350);
+test('question bank has Kardiologie (350), Pediatrie (500), and Primární péče (360), 1210 total', () => {
+  assert.equal(CARDIO_TOPICS.length, 5);
+  assert.equal(CARDIO_QUESTIONS.length, 350);
+  assert.equal(QUESTIONS_BY_SUBJECT.kardiologie.length, 350);
 
-  for (const topic of TOPICS) {
-    const list = QUESTIONS_BY_TOPIC[topic.id];
+  for (const topic of CARDIO_TOPICS) {
     assert.equal(
-      list.length,
+      QUESTIONS_BY_TOPIC[topic.id].length,
       70,
-      `Expected 70 questions for topic ${topic.id}, got ${list.length}`,
+      `Expected 70 questions for cardio topic ${topic.id}`,
     );
   }
+
+  assert.equal(PEDIATRIE_TOPICS.length, 10);
+  assert.equal(PEDIATRIE_QUESTIONS.length, 500);
+  assert.equal(QUESTIONS_BY_SUBJECT.pediatrie.length, 500);
+
+  for (const topic of PEDIATRIE_TOPICS) {
+    assert.equal(
+      QUESTIONS_BY_TOPIC[topic.id].length,
+      50,
+      `Expected 50 questions for pediatrie topic ${topic.id}`,
+    );
+  }
+
+  assert.equal(PRIMARNI_TOPICS.length, 8);
+  assert.equal(PRIMARNI_QUESTIONS.length, 360);
+  assert.equal(QUESTIONS_BY_SUBJECT.primarni_pece.length, 360);
+
+  const expectedPrimarniCounts: Record<string, number> = {
+    pp_domaci_pece: 45,
+    pp_paliativni: 50,
+    pp_prevence_cvi: 40,
+    pp_komunitni: 40,
+    pp_dp_specifika: 30,
+    pp_rany: 55,
+    pp_prevence_vpl: 50,
+    pp_bezne_dg: 50,
+  };
+  for (const topic of PRIMARNI_TOPICS) {
+    assert.equal(
+      QUESTIONS_BY_TOPIC[topic.id].length,
+      expectedPrimarniCounts[topic.id],
+      `Unexpected question count for primarni topic ${topic.id}`,
+    );
+  }
+
+  assert.equal(TOPICS.length, 23);
+  assert.equal(ALL_QUESTIONS.length, 1210);
 });
 
-test('all questions have unique IDs, valid options, valid correctIndices, and explanations', () => {
+test('all 1210 questions have unique IDs, valid options, valid correctIndices, images, and explanations', () => {
   const seen = new Set<string>();
-  let multiCount = 0;
+  let cardioMulti = 0;
+  let pedMulti = 0;
+  let ppMulti = 0;
   let imageCount = 0;
+  let pedImages = 0;
+  let ppImages = 0;
   let ekgCount = 0;
+  const ppImageFiles = new Set<string>();
 
   for (const q of ALL_QUESTIONS) {
     assert.ok(!seen.has(q.id), `Duplicate ID: ${q.id}`);
@@ -60,65 +114,133 @@ test('all questions have unique IDs, valid options, valid correctIndices, and ex
       );
     }
 
-    if (isMultiSelect(q)) multiCount += 1;
+    if (isMultiSelect(q)) {
+      if (q.topic.startsWith('ped_')) pedMulti += 1;
+      else if (q.topic.startsWith('pp_')) ppMulti += 1;
+      else cardioMulti += 1;
+
+      if (q.topic.startsWith('pp_')) {
+        const match = q.question.match(/\(vyber\s+(\d+)/i);
+        assert.ok(match, `Primární péče multi-select ${q.id} should specify (vyber N)`);
+        assert.equal(Number(match[1]), q.correctIndices.length, `Count mismatch in ${q.id}`);
+      }
+    }
+
     if (q.image) {
       imageCount += 1;
       assert.ok(q.image.startsWith('./images/'), `Expected relative ./images/ path in ${q.id}: ${q.image}`);
       const diskPath = path.resolve(process.cwd(), 'public', q.image.replace(/^\.\//, ''));
       assert.ok(fs.existsSync(diskPath), `Missing image asset for ${q.id}: ${diskPath}`);
+      if (q.topic.startsWith('ped_')) pedImages += 1;
+      if (q.topic.startsWith('pp_')) {
+        ppImages += 1;
+        ppImageFiles.add(path.basename(q.image));
+      }
     }
     if (q.isEkg) ekgCount += 1;
   }
 
-  assert.ok(multiCount >= 60, `Expected substantial multi-select questions, got ${multiCount}`);
-  assert.ok(imageCount >= 50, `Expected substantial image questions, got ${imageCount}`);
+  const diskPpFiles = fs
+    .readdirSync(path.resolve(process.cwd(), 'public/images/primarni'))
+    .filter((f) => /\.(jpe?g|png|webp)$/i.test(f));
+
+  assert.equal(
+    ppImageFiles.size,
+    diskPpFiles.length,
+    `Expected all ${diskPpFiles.length} Primární péče images to be used, got ${ppImageFiles.size}. Missing: ${diskPpFiles.filter((f) => !ppImageFiles.has(f)).join(', ')}`,
+  );
+
+  assert.ok(cardioMulti >= 60, `Expected substantial cardio multi-select questions, got ${cardioMulti}`);
+  assert.ok(pedMulti >= 60, `Expected substantial pediatrie multi-select questions, got ${pedMulti}`);
+  assert.ok(ppMulti >= 25, `Expected substantial primarni multi-select questions, got ${ppMulti}`);
+  assert.ok(pedImages >= 28, `Expected >=28 pediatrie images, got ${pedImages}`);
+  assert.ok(ppImages >= 52, `Expected >=52 primarni images, got ${ppImages}`);
+  assert.ok(imageCount >= 130, `Expected >=130 total image questions, got ${imageCount}`);
   assert.ok(ekgCount >= 25, `Expected substantial EKG questions, got ${ekgCount}`);
 });
 
-test('filterQuestionsPool respects topic and mode filters', () => {
-  const onlyArytmieEkg = filterQuestionsPool(ALL_QUESTIONS, ['arytmie'], 'ekg');
+test('filterQuestionsPool respects topic and mode filters across subjects', () => {
+  const onlyArytmieEkg = filterQuestionsPool(CARDIO_QUESTIONS, ['arytmie'], 'ekg');
   assert.ok(onlyArytmieEkg.length >= 20);
   assert.ok(onlyArytmieEkg.every((q) => q.topic === 'arytmie' && q.isEkg));
 
-  const multiOnly = filterQuestionsPool(ALL_QUESTIONS, ['hypertenze', 'ichs'], 'multi');
-  assert.ok(multiOnly.length >= 15);
-  assert.ok(multiOnly.every((q) => q.correctIndices.length > 1));
+  const pedMultiOnly = filterQuestionsPool(PEDIATRIE_QUESTIONS, ['ped_git', 'ped_dychaci'], 'multi');
+  assert.ok(pedMultiOnly.length >= 15);
+  assert.ok(pedMultiOnly.every((q) => q.correctIndices.length > 1));
 
   const missed = filterQuestionsPool(
     ALL_QUESTIONS,
-    ['arytmie', 'hypertenze'],
+    ['arytmie', 'ped_git'],
     'missed',
-    ['ary-01', 'hyp-02', 'ichs-01'],
+    ['ary-01', 'ped_git_01', 'ichs-01'],
   );
-  assert.deepEqual(missed.map((q) => q.id).sort(), ['ary-01', 'hyp-02']);
+  assert.deepEqual(missed.map((q) => q.id).sort(), ['ary-01', 'ped_git_01']);
 });
 
-test('generateQuiz balances across topics and preserves correct answer mapping when shuffling options', () => {
-  const rng = createSeededRng(42);
-  const generated = generateQuiz(
-    ALL_QUESTIONS,
+test('generateQuiz balances across topics for both Kardiologie and Pediatrie', () => {
+  const cardioGen = generateQuiz(
+    CARDIO_QUESTIONS,
     {
-      selectedTopics: ['arytmie', 'hypertenze', 'ichs', 'insuficience', 'vysetrovaci'],
+      selectedTopics: CARDIO_TOPICS.map((t) => t.id),
       questionCount: 25,
       filterMode: 'all',
       shuffleOptions: true,
     },
     [],
-    rng,
+    createSeededRng(42),
   );
+  assert.equal(cardioGen.length, 25);
 
-  assert.equal(generated.length, 25);
-
-  const countsByTopic = new Map<string, number>();
-  for (const q of generated) {
-    countsByTopic.set(q.topic, (countsByTopic.get(q.topic) ?? 0) + 1);
+  const cardioCounts = new Map<string, number>();
+  for (const q of cardioGen) {
+    cardioCounts.set(q.topic, (cardioCounts.get(q.topic) ?? 0) + 1);
     const origTexts = q.correctIndices.map((i) => q.options[i]).sort();
     const mappedTexts = q.displayCorrectIndices.map((i) => q.displayOptions[i]).sort();
     assert.deepEqual(mappedTexts, origTexts, `Shuffled option mapping mismatch for ${q.id}`);
   }
+  for (const topic of CARDIO_TOPICS) {
+    assert.equal(cardioCounts.get(topic.id), 5);
+  }
 
-  for (const topic of TOPICS) {
-    assert.equal(countsByTopic.get(topic.id), 5, `Expected balanced 5 questions for ${topic.id}`);
+  const pedGen = generateQuiz(
+    PEDIATRIE_QUESTIONS,
+    {
+      selectedTopics: PEDIATRIE_TOPICS.map((t) => t.id),
+      questionCount: 30,
+      filterMode: 'all',
+      shuffleOptions: true,
+    },
+    [],
+    createSeededRng(99),
+  );
+  assert.equal(pedGen.length, 30);
+
+  const pedCounts = new Map<string, number>();
+  for (const q of pedGen) {
+    pedCounts.set(q.topic, (pedCounts.get(q.topic) ?? 0) + 1);
+  }
+  for (const topic of PEDIATRIE_TOPICS) {
+    assert.equal(pedCounts.get(topic.id), 3);
+  }
+
+  const ppGen = generateQuiz(
+    PRIMARNI_QUESTIONS,
+    {
+      selectedTopics: PRIMARNI_TOPICS.map((t) => t.id),
+      questionCount: 24,
+      filterMode: 'all',
+      shuffleOptions: true,
+    },
+    [],
+    createSeededRng(123),
+  );
+  assert.equal(ppGen.length, 24);
+  const ppCounts = new Map<string, number>();
+  for (const q of ppGen) {
+    ppCounts.set(q.topic, (ppCounts.get(q.topic) ?? 0) + 1);
+  }
+  for (const topic of PRIMARNI_TOPICS) {
+    assert.equal(ppCounts.get(topic.id), 3);
   }
 });
 
@@ -127,17 +249,16 @@ test('evaluateAnswer handles single-choice and multi-select accurately', () => {
   assert.deepEqual(evaluateAnswer([0], [1]), { isCorrect: false, isPartial: false });
   assert.deepEqual(evaluateAnswer([], [1]), { isCorrect: false, isPartial: false });
 
-  // Multi-select
   assert.deepEqual(evaluateAnswer([2, 0], [0, 2]), { isCorrect: true, isPartial: false });
   assert.deepEqual(evaluateAnswer([0], [0, 2]), { isCorrect: false, isPartial: true });
   assert.deepEqual(evaluateAnswer([0, 1], [0, 2]), { isCorrect: false, isPartial: false });
 });
 
-test('buildQuizResult computes accuracy, breakdown, and missed list', () => {
+test('buildQuizResult records subject, accuracy, breakdown, and missed list', () => {
   const sample = generateQuiz(
-    ALL_QUESTIONS,
+    PEDIATRIE_QUESTIONS,
     {
-      selectedTopics: ['arytmie', 'hypertenze'],
+      selectedTopics: ['ped_git', 'ped_ledviny'],
       questionCount: 4,
       filterMode: 'all',
       shuffleOptions: false,
@@ -153,7 +274,8 @@ test('buildQuizResult computes accuracy, breakdown, and missed list', () => {
     [sample[3].id]: { selectedIndices: [sample[3].displayCorrectIndices[0]], submitted: true, isCorrect: false, isPartial: true },
   };
 
-  const result = buildQuizResult(sample, answers, 125);
+  const result = buildQuizResult(sample, answers, 125, 'pediatrie');
+  assert.equal(result.subject, 'pediatrie');
   assert.equal(result.totalQuestions, 4);
   assert.equal(result.correctCount, 2);
   assert.equal(result.partialCount, 1);

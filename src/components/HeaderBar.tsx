@@ -1,15 +1,22 @@
-import { Rocket } from 'lucide-react';
-import type { AppView } from '../types/quiz';
+import { Baby, HeartPulse, Rocket, Stethoscope } from 'lucide-react';
+import { SUBJECTS } from '../data/topics';
+import type { AppView, SubjectId } from '../types/quiz';
 import { DoctorIcon } from './DoctorIcon';
 
 interface HeaderBarProps {
   activeView: AppView;
+  activeSubject: SubjectId;
+  questionCounts: Record<SubjectId, number>;
+  onSelectSubject: (subjectId: SubjectId) => void;
   onNavigate: (view: AppView) => void;
   onOpenRocketGame: () => void;
 }
 
 export function HeaderBar({
   activeView,
+  activeSubject,
+  questionCounts,
+  onSelectSubject,
   onNavigate,
   onOpenRocketGame,
 }: HeaderBarProps) {
@@ -18,6 +25,18 @@ export function HeaderBar({
     { view: 'bank', label: 'Banka otázek' },
     { view: 'history', label: 'Historie' },
   ];
+
+  const renderSubjectIcon = (id: SubjectId) => {
+    switch (id) {
+      case 'kardiologie':
+        return <HeartPulse className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />;
+      case 'pediatrie':
+        return <Baby className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />;
+      case 'primarni_pece':
+      default:
+        return <Stethoscope className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />;
+    }
+  };
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#ffdbe5] bg-white/95 backdrop-blur-sm">
@@ -30,7 +49,7 @@ export function HeaderBar({
         >
           <DoctorIcon size={38} />
           <span className="font-[Outfit] text-lg font-bold tracking-tight text-[#881337]">
-            KardioSestra
+            Pro Sestřičky
           </span>
         </button>
 
@@ -77,6 +96,49 @@ export function HeaderBar({
           <Rocket className="h-4 w-4" aria-hidden="true" />
           <span>Oddech</span>
         </button>
+      </div>
+
+      {/* Subject Switcher Bar */}
+      <div className="border-t border-[#fff0f4] bg-[#fff7fa]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
+          <span className="hidden shrink-0 text-[11px] font-semibold uppercase tracking-wider text-[#9b7380] sm:inline">
+            Učivo
+          </span>
+          <div
+            role="tablist"
+            aria-label="Přepínač učiva"
+            className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto sm:gap-2"
+          >
+            {SUBJECTS.map((subj) => {
+              const selected = activeSubject === subj.id;
+              const count = questionCounts[subj.id] ?? 0;
+              return (
+                <button
+                  key={subj.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => onSelectSubject(subj.id)}
+                  className={`inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border px-1.5 py-1.5 text-[11.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#be123c] sm:gap-1.5 sm:px-3.5 sm:text-[13px] ${
+                    selected
+                      ? 'border-[#be123c] bg-[#be123c] text-white shadow-xs'
+                      : 'border-[#f3d9e2] bg-white text-[#6c4652] hover:border-[#fda4af] hover:text-[#881337]'
+                  }`}
+                >
+                  {renderSubjectIcon(subj.id)}
+                  <span className="whitespace-nowrap">{subj.shortTitle}</span>
+                  <span
+                    className={`hidden tabular-nums text-[11px] font-medium sm:inline ${
+                      selected ? 'text-rose-100' : 'text-[#9b7380]'
+                    }`}
+                  >
+                    {subj.comingSoon ? 'brzy' : `${count}`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {/* Compact mobile navigation row */}

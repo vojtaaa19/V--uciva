@@ -1,5 +1,7 @@
 import {
   Activity,
+  Baby,
+  BookOpen,
   CheckSquare,
   HeartPulse,
   Image as ImageIcon,
@@ -7,25 +9,31 @@ import {
   Play,
   RotateCcw,
   Shuffle,
+  Stethoscope,
 } from 'lucide-react';
-import { TOPICS } from '../data/topics';
 import type {
   QuestionFilterMode,
   QuizConfig,
   QuizQuestion,
   StoredProgress,
+  SubjectId,
+  SubjectMeta,
   TopicId,
+  TopicMeta,
 } from '../types/quiz';
 import { filterQuestionsPool } from '../utils/quizEngine';
 import { DoctorIcon } from './DoctorIcon';
 
 interface GeneratorViewProps {
+  subject: SubjectMeta;
+  topics: readonly TopicMeta[];
   allQuestions: readonly QuizQuestion[];
   config: QuizConfig;
   progress: StoredProgress;
   onChangeConfig: (next: QuizConfig) => void;
   onStartQuiz: () => void;
   onStartSingleTopic: (topicId: TopicId) => void;
+  onSelectSubject: (subjectId: SubjectId) => void;
 }
 
 const FILTER_OPTIONS: Array<{
@@ -40,21 +48,81 @@ const FILTER_OPTIONS: Array<{
   { mode: 'missed', label: 'Chybné odpovědi', hint: 'Opakování dřívějších chyb' },
 ];
 
-const QUICK_COUNTS = [5, 10, 20, 30, 50, 70];
+const QUICK_COUNTS = [5, 10, 20, 30, 50, 70, 100];
 
 export function GeneratorView({
+  subject,
+  topics,
   allQuestions,
   config,
   progress,
   onChangeConfig,
   onStartQuiz,
   onStartSingleTopic,
+  onSelectSubject,
 }: GeneratorViewProps) {
+  if (subject.comingSoon) {
+    return (
+      <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 md:py-16">
+        <section className="rounded-3xl border border-[#ffd6e0] bg-white p-8 text-center shadow-sm sm:p-12">
+          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#ffd6e0] bg-[#fff7fa]">
+            <Stethoscope className="h-9 w-9 text-[#be123c]" aria-hidden="true" />
+          </div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#be123c]">
+            Pro sestry · Připravujeme
+          </p>
+          <h1 className="mt-2 font-[Outfit] text-3xl font-bold tracking-tight text-[#2b151b] sm:text-4xl">
+            {subject.heroTitle}
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-[#6c4652]">
+            {subject.comingSoonText ?? subject.heroDescription}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onSelectSubject('kardiologie')}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#be123c] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#9f1239]"
+            >
+              <HeartPulse className="h-4 w-4" aria-hidden="true" />
+              <span>Procvičovat Kardiologii</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectSubject('pediatrie')}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#ffd6e0] bg-[#fff7fa] px-5 py-2.5 text-sm font-semibold text-[#881337] transition-colors hover:bg-[#fff0f4]"
+            >
+              <Baby className="h-4 w-4" aria-hidden="true" />
+              <span>Procvičovat Pediatrii</span>
+            </button>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  const subjectQuestionIds = new Set(allQuestions.map((q) => q.id));
+  const subjectImageCount = allQuestions.filter((q) => Boolean(q.image)).length;
+  const scopedMissedIds = progress.missedIds.filter((id) =>
+    subjectQuestionIds.has(id),
+  );
+
+  const visibleFilters = FILTER_OPTIONS.filter((opt) => {
+    if (opt.mode === 'ekg' && !subject.hasEkg) return false;
+    if (opt.mode === 'images' && subjectImageCount === 0) return false;
+    return true;
+  });
+
+  const activeFilterMode: QuestionFilterMode = visibleFilters.some(
+    (f) => f.mode === config.filterMode,
+  )
+    ? config.filterMode
+    : 'all';
+
   const availablePool = filterQuestionsPool(
     allQuestions,
     config.selectedTopics,
-    config.filterMode,
-    progress.missedIds,
+    activeFilterMode,
+    scopedMissedIds,
   );
   const maxAvailable = availablePool.length;
   const effectiveCount =
@@ -71,12 +139,18 @@ export function GeneratorView({
   const selectAllTopics = () => {
     onChangeConfig({
       ...config,
-      selectedTopics: TOPICS.map((t) => t.id),
+      selectedTopics: topics.map((t) => t.id),
     });
   };
 
-  const answeredTotal = Object.keys(progress.answeredIds).length;
-  const masteredTotal = Object.values(progress.answeredIds).filter(Boolean).length;
+  let answeredTotal = 0;
+  let masteredTotal = 0;
+  for (const [id, correct] of Object.entries(progress.answeredIds)) {
+    if (subjectQuestionIds.has(id)) {
+      answeredTotal += 1;
+      if (correct) masteredTotal += 1;
+    }
+  }
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12">
@@ -89,39 +163,50 @@ export function GeneratorView({
               <DoctorIcon size={68} className="animate-soft-float shrink-0" />
               <div className="text-sm text-[#6c4652]">
                 <p className="font-semibold text-[#881337]">
-                  Kardiologie pro sestry
+                  Pro sestry · {subject.title}
                 </p>
-                <p>5 okruhů · 350 otázek · EKG atlas</p>
+                <p className="tabular-nums">
+                  {topics.length} okruhů · {allQuestions.length} otázek ·{' '}
+                  {subject.subtitleSuffix}
+                </p>
               </div>
             </div>
 
             <h1 className="text-3xl font-bold leading-[1.15] tracking-tight text-[#2b151b] sm:text-4xl lg:text-[42px]">
-              Připrav se na kardiologii v klidu a přehledně
+              {subject.heroTitle}
             </h1>
 
             <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-[#6c4652]">
-              Vyber okruhy, zvol si počet otázek a spusť test přesně podle toho,
-              co chceš dnes procvičit — včetně jedné i více správných odpovědí,
-              skutečných EKG proužků a klinických obrázků z výuky.
+              {subject.heroDescription}
             </p>
           </div>
 
-          {/* Subtle clean EKG divider artwork */}
+          {/* Subject Visual Summary Box */}
           <div className="rounded-2xl border border-[#ffd6e0] bg-white p-5">
-            <svg
-              viewBox="0 0 360 54"
-              className="mb-4 h-11 w-full text-[#e11d48]"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M0 32H66L76 26L86 32H112L120 36L131 8L142 46L151 32H175C184 22 194 22 203 32H245L255 26L265 32H290L298 36L309 12L320 44L329 32H360"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            {subject.hasEkg ? (
+              <svg
+                viewBox="0 0 360 54"
+                className="mb-4 h-11 w-full text-[#e11d48]"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M0 32H66L76 26L86 32H112L120 36L131 8L142 46L151 32H175C184 22 194 22 203 32H245L255 26L265 32H290L298 36L309 12L320 44L329 32H360"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            ) : (
+              <div className="mb-4 flex items-center gap-3 text-sm text-[#6c4652]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff0f4] text-[#be123c]">
+                  <BookOpen className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <p className="leading-snug">{subject.sourceSummary}</p>
+              </div>
+            )}
+
             <dl className="grid grid-cols-3 gap-4 border-t border-[#fff0f4] pt-4 text-left">
               <div>
                 <dt className="text-xs text-[#6c4652]">Celkem otázek</dt>
@@ -138,7 +223,7 @@ export function GeneratorView({
               <div>
                 <dt className="text-xs text-[#6c4652]">K zopakování</dt>
                 <dd className="tabular-nums mt-0.5 font-[Outfit] text-xl font-bold text-[#2b151b]">
-                  {progress.missedIds.length}
+                  {scopedMissedIds.length}
                 </dd>
               </div>
             </dl>
@@ -159,13 +244,16 @@ export function GeneratorView({
                   onClick={selectAllTopics}
                   className="shrink-0 whitespace-nowrap text-xs font-semibold text-[#be123c] hover:underline"
                 >
-                  Vybrat vše (5)
+                  Vybrat vše ({topics.length})
                 </button>
               </div>
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {TOPICS.map((topic) => {
+                {topics.map((topic) => {
                   const selected = config.selectedTopics.includes(topic.id);
+                  const topicCount = allQuestions.filter(
+                    (q) => q.topic === topic.id,
+                  ).length;
                   return (
                     <button
                       key={topic.id}
@@ -186,7 +274,7 @@ export function GeneratorView({
                           selected ? 'text-[#be123c]' : 'text-[#9b7380]'
                         }`}
                       >
-                        70 ot.
+                        {topicCount} ot.
                       </span>
                     </button>
                   );
@@ -200,10 +288,10 @@ export function GeneratorView({
                 2. Zaměření testu
               </h2>
               <div className="flex flex-wrap gap-2">
-                {FILTER_OPTIONS.map((opt) => {
-                  const active = config.filterMode === opt.mode;
+                {visibleFilters.map((opt) => {
+                  const active = activeFilterMode === opt.mode;
                   const disabledMissed =
-                    opt.mode === 'missed' && progress.missedIds.length === 0;
+                    opt.mode === 'missed' && scopedMissedIds.length === 0;
                   return (
                     <button
                       key={opt.mode}
@@ -337,14 +425,14 @@ export function GeneratorView({
         </div>
       </section>
 
-      {/* 5 Topics Overview Grid */}
+      {/* Topics Overview Grid */}
       <section className="mt-12" aria-labelledby="topics-heading">
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
           <h2
             id="topics-heading"
             className="text-xl font-bold tracking-tight text-[#2b151b]"
           >
-            Přehled okruhů ke studiu
+            Přehled okruhů — {subject.title}
           </h2>
           <p className="text-sm text-[#6c4652]">
             Kliknutím na okruh rychle spustíš procvičování celého tématu
@@ -352,14 +440,14 @@ export function GeneratorView({
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {TOPICS.map((topic) => {
+          {topics.map((topic) => {
             const qs = allQuestions.filter((q) => q.topic === topic.id);
             const imgCount = qs.filter((q) => Boolean(q.image)).length;
             const multiCount = qs.filter((q) => q.correctIndices.length > 1).length;
             const masteredCount = qs.filter(
               (q) => progress.answeredIds[q.id] === true,
             ).length;
-            const pct = Math.round((masteredCount / qs.length) * 100);
+            const pct = qs.length === 0 ? 0 : Math.round((masteredCount / qs.length) * 100);
 
             return (
               <div
@@ -368,8 +456,14 @@ export function GeneratorView({
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs text-[#6c4652]">
-                    <span>0{topic.order}. {topic.sourceLabel}</span>
-                    <HeartPulse className="h-4 w-4 text-[#e11d48]" aria-hidden="true" />
+                    <span>
+                      {String(topic.order).padStart(2, '0')}. {topic.sourceLabel}
+                    </span>
+                    {subject.hasEkg ? (
+                      <HeartPulse className="h-4 w-4 shrink-0 text-[#e11d48]" aria-hidden="true" />
+                    ) : (
+                      <Baby className="h-4 w-4 shrink-0 text-[#db2777]" aria-hidden="true" />
+                    )}
                   </div>
                   <h3 className="mt-2 text-lg font-bold text-[#2b151b]">
                     {topic.title}
@@ -382,7 +476,8 @@ export function GeneratorView({
                 <div className="mt-5">
                   <div className="mb-2 flex items-center justify-between text-xs text-[#6c4652]">
                     <span className="tabular-nums">
-                      70 otázek · {multiCount} více správných · {imgCount} obr.
+                      {qs.length} otázek · {multiCount} více správných
+                      {imgCount > 0 ? ` · ${imgCount} obr.` : ''}
                     </span>
                     <span className="tabular-nums font-semibold text-[#be123c]">
                       {pct} %

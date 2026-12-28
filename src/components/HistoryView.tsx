@@ -1,5 +1,5 @@
 import { Trash2 } from 'lucide-react';
-import { TOPIC_MAP } from '../data/topics';
+import { SUBJECT_MAP, TOPIC_MAP } from '../data/topics';
 import type { StoredProgress } from '../types/quiz';
 import { formatDuration } from '../utils/quizEngine';
 
@@ -57,6 +57,11 @@ export function HistoryView({ progress, onResetProgress }: HistoryViewProps) {
                   minute: '2-digit',
                 },
               );
+              const entrySubjectId =
+                entry.subject ??
+                TOPIC_MAP[entry.topics[0]]?.subject ??
+                'kardiologie';
+              const subjectLabel = SUBJECT_MAP[entrySubjectId]?.title ?? 'Učivo';
               const topicsLabel = entry.topics
                 .map((t) => TOPIC_MAP[t]?.shortTitle ?? t)
                 .join(', ');
@@ -66,6 +71,9 @@ export function HistoryView({ progress, onResetProgress }: HistoryViewProps) {
                   className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                 >
                   <div>
+                    <p className="text-xs font-semibold text-[#be123c]">
+                      {subjectLabel}
+                    </p>
                     <p className="text-sm font-semibold text-[#2b151b]">
                       {topicsLabel}
                     </p>

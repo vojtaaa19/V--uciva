@@ -1,19 +1,36 @@
-import { useMemo, useState } from 'react';
-import { Maximize2, Search } from 'lucide-react';
-import { TOPICS, TOPIC_MAP } from '../data/topics';
-import type { QuizQuestion, TopicId } from '../types/quiz';
+import { useEffect, useMemo, useState } from 'react';
+import { Maximize2, Search, Stethoscope } from 'lucide-react';
+import { TOPIC_MAP } from '../data/topics';
+import type {
+  QuizQuestion,
+  SubjectId,
+  SubjectMeta,
+  TopicId,
+  TopicMeta,
+} from '../types/quiz';
 import { ImageModal } from './ImageModal';
 
 interface BankViewProps {
+  subject: SubjectMeta;
+  topics: readonly TopicMeta[];
   allQuestions: readonly QuizQuestion[];
+  onSelectSubject: (subjectId: SubjectId) => void;
 }
 
-export function BankView({ allQuestions }: BankViewProps) {
+const PAGE_SIZE = 60;
+
+export function BankView({
+  subject,
+  topics,
+  allQuestions,
+  onSelectSubject,
+}: BankViewProps) {
   const [topicFilter, setTopicFilter] = useState<'all' | TopicId>('all');
   const [onlyImages, setOnlyImages] = useState(false);
   const [onlyEkg, setOnlyEkg] = useState(false);
   const [onlyMulti, setOnlyMulti] = useState(false);
   const [query, setQuery] = useState('');
+  const [limit, setLimit] = useState(PAGE_SIZE);
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
   const [zoomImg, setZoomImg] = useState<{
     src: string;
@@ -21,12 +38,26 @@ export function BankView({ allQuestions }: BankViewProps) {
     caption?: string;
   } | null>(null);
 
+  useEffect(() => {
+    setTopicFilter('all');
+    setOnlyImages(false);
+    setOnlyEkg(false);
+    setOnlyMulti(false);
+    setQuery('');
+    setLimit(PAGE_SIZE);
+  }, [subject.id]);
+
+  const hasAnyImages = useMemo(
+    () => allQuestions.some((q) => Boolean(q.image)),
+    [allQuestions],
+  );
+
   const filtered = useMemo(() => {
     const qLower = query.trim().toLowerCase();
     return allQuestions.filter((item) => {
       if (topicFilter !== 'all' && item.topic !== topicFilter) return false;
-      if (onlyImages && !item.image) return false;
-      if (onlyEkg && !item.isEkg) return false;
+      if (hasAnyImages && onlyImages && !item.image) return false;
+      if (subject.hasEkg && onlyEkg && !item.isEkg) return false;
       if (onlyMulti && item.correctIndices.length < 2) return false;
       if (
         qLower &&
@@ -37,7 +68,50 @@ export function BankView({ allQuestions }: BankViewProps) {
       }
       return true;
     });
-  }, [allQuestions, topicFilter, onlyImages, onlyEkg, onlyMulti, query]);
+  }, [
+    allQuestions,
+    hasAnyImages,
+    onlyEkg,
+    onlyImages,
+    onlyMulti,
+    query,
+    subject.hasEkg,
+    topicFilter,
+  ]);
+
+  if (subject.comingSoon) {
+    return (
+      <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+        <section className="rounded-3xl border border-[#ffd6e0] bg-white p-8 text-center shadow-sm sm:p-12">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#ffd6e0] bg-[#fff7fa]">
+            <Stethoscope className="h-8 w-8 text-[#be123c]" aria-hidden="true" />
+          </div>
+          <h1 className="font-[Outfit] text-2xl font-bold text-[#2b151b] sm:text-3xl">
+            Banka otázek — {subject.title}
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#6c4652]">
+            {subject.comingSoonText ?? subject.heroDescription}
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onSelectSubject('kardiologie')}
+              className="rounded-xl bg-[#be123c] px-4 py-2 text-xs font-semibold text-white hover:bg-[#9f1239]"
+            >
+              Otevřít Kardiologii
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectSubject('pediatrie')}
+              className="rounded-xl border border-[#ffd6e0] bg-[#fff7fa] px-4 py-2 text-xs font-semibold text-[#881337] hover:bg-[#fff0f4]"
+            >
+              Otevřít Pediatrii
+            </button>
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   const toggleReveal = (id: string) => {
     setRevealedIds((prev) => {
@@ -48,17 +122,27 @@ export function BankView({ allQuestions }: BankViewProps) {
     });
   };
 
-  const shown = filtered.slice(0, 60);
+  const shown = filtered.slice(0, limit);
+  const remaining = Math.max(0, filtered.length - shown.length);
+  const nextBatch = Math.min(PAGE_SIZE, remaining);
+
+  const searchPlaceholder = subject.hasEkg
+    ? 'Hledat téma, lék, EKG nález (např. fibrilace, troponin, manžeta)...'
+    : 'Hledat téma, nemoc, lék nebo pojem (např. celiakie, očkování, Apgarová, DKA)...';
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#2b151b] sm:text-3xl">
-            Banka otázek a EKG atlas
+            {subject.hasEkg
+              ? 'Banka otázek a EKG atlas'
+              : `Banka otázek — ${subject.title}`}
           </h1>
           <p className="mt-1 text-sm text-[#6c4652]">
-            Prohlížej všech 350 otázek, procvičuj EKG křivky i tabulky z přednášek a odhaluj správné odpovědi.
+            {subject.hasEkg
+              ? `Prohlížej všech ${allQuestions.length} otázek, procvičuj EKG křivky i tabulky z přednášek a odhaluj správné odpovědi.`
+              : `Prohlížej všech ${allQuestions.length} otázek z ${topics.length} okruhů přednášek a odhaluj správné odpovědi s vysvětlením.`}
           </p>
         </div>
         <span className="tabular-nums text-sm font-semibold text-[#be123c]">
@@ -77,51 +161,73 @@ export function BankView({ allQuestions }: BankViewProps) {
             <input
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Hledat téma, lék, EKG nález (např. fibrilace, troponin, manžeta)..."
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setLimit(PAGE_SIZE);
+              }}
+              placeholder={searchPlaceholder}
               aria-label="Hledat v bance otázek"
               className="w-full rounded-xl border border-[#f1d4de] bg-[#fffafc] py-2.5 pl-9 pr-3 text-sm text-[#2b151b] placeholder:text-[#9b7380] focus:border-[#be123c] focus:outline-none"
             />
           </div>
           <select
             value={topicFilter}
-            onChange={(e) => setTopicFilter(e.target.value as 'all' | TopicId)}
+            onChange={(e) => {
+              setTopicFilter(e.target.value as 'all' | TopicId);
+              setLimit(PAGE_SIZE);
+            }}
             aria-label="Filtrovat podle okruhu"
             className="rounded-xl border border-[#f1d4de] bg-[#fffafc] px-3 py-2.5 text-sm font-medium text-[#2b151b] focus:border-[#be123c] focus:outline-none"
           >
-            <option value="all">Všechny okruhy (350)</option>
-            {TOPICS.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.order}. {t.shortTitle} (70)
-              </option>
-            ))}
+            <option value="all">Všechny okruhy ({allQuestions.length})</option>
+            {topics.map((t) => {
+              const count = allQuestions.filter((q) => q.topic === t.id).length;
+              return (
+                <option key={t.id} value={t.id}>
+                  {t.order}. {t.shortTitle} ({count})
+                </option>
+              );
+            })}
           </select>
         </div>
 
         <div className="flex flex-wrap gap-4 text-sm text-[#6c4652]">
-          <label className="inline-flex cursor-pointer items-center gap-2">
-            <input
-              type="checkbox"
-              checked={onlyEkg}
-              onChange={(e) => setOnlyEkg(e.target.checked)}
-              className="h-4 w-4 accent-[#be123c]"
-            />
-            <span>Jen EKG záznamy</span>
-          </label>
-          <label className="inline-flex cursor-pointer items-center gap-2">
-            <input
-              type="checkbox"
-              checked={onlyImages}
-              onChange={(e) => setOnlyImages(e.target.checked)}
-              className="h-4 w-4 accent-[#be123c]"
-            />
-            <span>Jen s obrázky</span>
-          </label>
+          {subject.hasEkg && (
+            <label className="inline-flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={onlyEkg}
+                onChange={(e) => {
+                  setOnlyEkg(e.target.checked);
+                  setLimit(PAGE_SIZE);
+                }}
+                className="h-4 w-4 accent-[#be123c]"
+              />
+              <span>Jen EKG záznamy</span>
+            </label>
+          )}
+          {hasAnyImages && (
+            <label className="inline-flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={onlyImages}
+                onChange={(e) => {
+                  setOnlyImages(e.target.checked);
+                  setLimit(PAGE_SIZE);
+                }}
+                className="h-4 w-4 accent-[#be123c]"
+              />
+              <span>Jen s obrázky</span>
+            </label>
+          )}
           <label className="inline-flex cursor-pointer items-center gap-2">
             <input
               type="checkbox"
               checked={onlyMulti}
-              onChange={(e) => setOnlyMulti(e.target.checked)}
+              onChange={(e) => {
+                setOnlyMulti(e.target.checked);
+                setLimit(PAGE_SIZE);
+              }}
               className="h-4 w-4 accent-[#be123c]"
             />
             <span>Jen více správných odpovědí</span>
@@ -211,10 +317,19 @@ export function BankView({ allQuestions }: BankViewProps) {
         })}
       </div>
 
-      {filtered.length > shown.length && (
-        <p className="mt-6 text-center text-xs text-[#6c4652]">
-          Zobrazeno prvních {shown.length} z {filtered.length} otázek — upřesni vyhledávání nebo filtr okruhu.
-        </p>
+      {remaining > 0 && (
+        <div className="mt-6 flex flex-col items-center gap-2 text-center">
+          <p className="tabular-nums text-xs text-[#6c4652]">
+            Zobrazeno {shown.length} z {filtered.length} otázek
+          </p>
+          <button
+            type="button"
+            onClick={() => setLimit((prev) => prev + PAGE_SIZE)}
+            className="rounded-xl border border-[#ffd6e0] bg-white px-5 py-2.5 text-sm font-semibold text-[#881337] shadow-xs transition-colors hover:bg-[#fff0f4] hover:text-[#be123c]"
+          >
+            Zobrazit dalších {nextBatch} otázek
+          </button>
+        </div>
       )}
 
       {zoomImg && (

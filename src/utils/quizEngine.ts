@@ -5,6 +5,7 @@ import type {
   QuizConfig,
   QuizQuestion,
   SavedQuizResult,
+  SubjectId,
   TopicId,
 } from '../types/quiz';
 
@@ -148,6 +149,7 @@ export function buildQuizResult(
   questions: readonly ActiveQuizQuestion[],
   answers: Record<string, QuestionAnswerState>,
   durationSec: number,
+  subject?: SubjectId,
 ): SavedQuizResult {
   let correctCount = 0;
   let partialCount = 0;
@@ -176,6 +178,7 @@ export function buildQuizResult(
 
   return {
     id: `res-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    ...(subject ? { subject } : {}),
     completedAt: new Date().toISOString(),
     totalQuestions,
     correctCount,

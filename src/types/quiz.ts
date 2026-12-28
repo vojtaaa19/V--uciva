@@ -1,9 +1,35 @@
-export type TopicId =
+export type SubjectId = 'kardiologie' | 'pediatrie' | 'primarni_pece';
+
+export type CardioTopicId =
   | 'arytmie'
   | 'hypertenze'
   | 'ichs'
   | 'insuficience'
   | 'vysetrovaci';
+
+export type PediatrieTopicId =
+  | 'ped_hospitalizace'
+  | 'ped_prevence'
+  | 'ped_novorozenec'
+  | 'ped_rust_vyvoj'
+  | 'ped_vyziva'
+  | 'ped_dychaci'
+  | 'ped_git'
+  | 'ped_ledviny'
+  | 'ped_kvs_krev'
+  | 'ped_endokrino';
+
+export type PrimarniTopicId =
+  | 'pp_domaci_pece'
+  | 'pp_paliativni'
+  | 'pp_prevence_cvi'
+  | 'pp_komunitni'
+  | 'pp_dp_specifika'
+  | 'pp_rany'
+  | 'pp_prevence_vpl'
+  | 'pp_bezne_dg';
+
+export type TopicId = CardioTopicId | PediatrieTopicId | PrimarniTopicId;
 
 export type QuestionFilterMode =
   | 'all'
@@ -14,8 +40,23 @@ export type QuestionFilterMode =
 
 export type AppView = 'generator' | 'quiz' | 'results' | 'bank' | 'history';
 
+export interface SubjectMeta {
+  id: SubjectId;
+  title: string;
+  shortTitle: string;
+  heroTitle: string;
+  heroDescription: string;
+  subtitleSuffix: string;
+  sourceSummary: string;
+  comingSoon?: boolean;
+  comingSoonText?: string;
+  hasEkg?: boolean;
+  accentHex: string;
+}
+
 export interface TopicMeta {
   id: TopicId;
+  subject: SubjectId;
   order: number;
   title: string;
   shortTitle: string;
@@ -61,6 +102,7 @@ export interface ActiveQuizQuestion extends QuizQuestion {
 
 export interface SavedQuizResult {
   id: string;
+  subject?: SubjectId;
   completedAt: string;
   totalQuestions: number;
   correctCount: number;
