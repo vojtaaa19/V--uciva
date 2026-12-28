@@ -37,6 +37,18 @@ export const SUBJECTS: SubjectMeta[] = [
     hasEkg: false,
     accentHex: '#9f1239',
   },
+  {
+    id: 'vychova_ke_zdravi',
+    title: 'Výchova ke zdraví',
+    shortTitle: 'Výchova ke zdraví',
+    heroTitle: 'Připrav se na výchovu ke zdraví v klidu a přehledně',
+    heroDescription:
+      'Procvič si veřejné zdravotnictví, definici a determinanty zdraví podle WHO, životní styl, závislosti, prevenci civilizačních nemocí a nádorů, státní správu i strategii Zdraví 2030.',
+    subtitleSuffix: '2 přednášky',
+    sourceSummary: 'Veřejné zdravotnictví a Výchova ke zdraví (Mgr. Markéta Papršteinová, Ph.D.)',
+    hasEkg: false,
+    accentHex: '#be123c',
+  },
 ];
 
 export const SUBJECT_MAP: Record<SubjectId, SubjectMeta> = SUBJECTS.reduce(
@@ -309,16 +321,87 @@ export const PRIMARNI_TOPICS: TopicMeta[] = [
   },
 ];
 
+export const VYCHOVA_TOPICS: TopicMeta[] = [
+  {
+    id: 'vkz_verejne_zdravotnictvi',
+    subject: 'vychova_ke_zdravi',
+    order: 1,
+    title: 'Veřejné zdravotnictví a historie',
+    shortTitle: 'Veřejné zdravotnictví',
+    description:
+      'Multidisciplinární obor, Rakousko-Uhersko, Bismarck, první republika, SZÚ, Semaškův model, pojištění po roce 1989 a současné hrozby.',
+    sourceLabel: 'Přednáška · Veřejné zdravotnictví',
+    accentHex: '#be123c',
+  },
+  {
+    id: 'vkz_zdravi_prevence',
+    subject: 'vychova_ke_zdravi',
+    order: 2,
+    title: 'Zdraví, determinanty, WHO a prevence',
+    shortTitle: 'Zdraví & prevence',
+    description:
+      'WHO (1948), definice zdraví a nemoci, determinanty zdraví (50/20/20/10 %), primární/sekundární/terciární prevence, metody a zásady edukace.',
+    sourceLabel: 'Výchova ke zdraví · základy',
+    accentHex: '#e11d48',
+  },
+  {
+    id: 'vkz_zivotni_styl',
+    subject: 'vychova_ke_zdravi',
+    order: 3,
+    title: 'Životní styl, pohyb a výživa',
+    shortTitle: 'Životní styl & výživa',
+    description:
+      'Civilizační choroby, benefity pohybu, mírná vs. vyšší intenzita, preskripce TA, makronutrienty (15 / 25–30 / 55–60 %), vláknina a potravinový dotazník.',
+    sourceLabel: 'Výchova ke zdraví · pohyb & výživa',
+    accentHex: '#db2777',
+  },
+  {
+    id: 'vkz_zavislosti_stres',
+    subject: 'vychova_ke_zdravi',
+    order: 4,
+    title: 'Závislosti, návykové látky a stres',
+    shortTitle: 'Závislosti & stres',
+    description:
+      'Kouření a pasivní kouření, alkohol (promile, FAS, CAGE/PIVO), drogy, netolismus, gambling, adiktologická péče a zvládání nadměrného stresu.',
+    sourceLabel: 'Výchova ke zdraví · závislosti',
+    accentHex: '#9f1239',
+  },
+  {
+    id: 'vkz_neinfekcni_nadory',
+    subject: 'vychova_ke_zdravi',
+    order: 5,
+    title: 'Civilizační nemoci, nádory a úrazy',
+    shortTitle: 'Nádory & screening',
+    description:
+      'BMI a obvod pasu, hypertenze, cholesterol, metabolický syndrom, DM, osteoporóza, deprese, screening nádorů (hrdlo, kůže, plíce, prs, kolorekto, dutina ústní) a úrazy.',
+    sourceLabel: 'Výchova ke zdraví · neinfekční choroby',
+    accentHex: '#c026d3',
+  },
+  {
+    id: 'vkz_sprava_programy',
+    subject: 'vychova_ke_zdravi',
+    order: 6,
+    title: 'Státní správa, NZIS a Zdraví 2030',
+    shortTitle: 'Správa & Zdraví 2030',
+    description:
+      'Zákon 258/2000 Sb., MZ, KHS, SZÚ, Zdravotní ústavy, SZPI, SVS, SÚRO, ČIŽP, NZIS/ÚZIS/EHIS, národní programy, adresné zvaní a strategie Zdraví 2030.',
+    sourceLabel: 'Výchova ke zdraví · státní správa',
+    accentHex: '#be123c',
+  },
+];
+
 export const TOPICS_BY_SUBJECT: Record<SubjectId, TopicMeta[]> = {
   kardiologie: CARDIO_TOPICS,
   pediatrie: PEDIATRIE_TOPICS,
   primarni_pece: PRIMARNI_TOPICS,
+  vychova_ke_zdravi: VYCHOVA_TOPICS,
 };
 
 export const TOPICS: TopicMeta[] = [
   ...CARDIO_TOPICS,
   ...PEDIATRIE_TOPICS,
   ...PRIMARNI_TOPICS,
+  ...VYCHOVA_TOPICS,
 ];
 
 export const TOPIC_MAP: Record<TopicId, TopicMeta> = TOPICS.reduce(

@@ -9,12 +9,14 @@ import {
   PRIMARNI_QUESTIONS,
   QUESTIONS_BY_SUBJECT,
   QUESTIONS_BY_TOPIC,
+  VYCHOVA_QUESTIONS,
 } from '../data/questions';
 import {
   CARDIO_TOPICS,
   PEDIATRIE_TOPICS,
   PRIMARNI_TOPICS,
   TOPICS,
+  VYCHOVA_TOPICS,
 } from '../data/topics';
 import {
   buildQuizResult,
@@ -34,7 +36,7 @@ function createSeededRng(seed: number): () => number {
   };
 }
 
-test('question bank has Kardiologie (350), Pediatrie (500), and Primární péče (360), 1210 total', () => {
+test('question bank has Kardiologie (350), Pediatrie (500), Primární péče (360), and Výchova ke zdraví (240), 1450 total', () => {
   assert.equal(CARDIO_TOPICS.length, 5);
   assert.equal(CARDIO_QUESTIONS.length, 350);
   assert.equal(QUESTIONS_BY_SUBJECT.kardiologie.length, 350);
@@ -81,15 +83,36 @@ test('question bank has Kardiologie (350), Pediatrie (500), and Primární péč
     );
   }
 
-  assert.equal(TOPICS.length, 23);
-  assert.equal(ALL_QUESTIONS.length, 1210);
+  assert.equal(VYCHOVA_TOPICS.length, 6);
+  assert.equal(VYCHOVA_QUESTIONS.length, 240);
+  assert.equal(QUESTIONS_BY_SUBJECT.vychova_ke_zdravi.length, 240);
+
+  const expectedVychovaCounts: Record<string, number> = {
+    vkz_verejne_zdravotnictvi: 40,
+    vkz_zdravi_prevence: 40,
+    vkz_zivotni_styl: 35,
+    vkz_zavislosti_stres: 45,
+    vkz_neinfekcni_nadory: 45,
+    vkz_sprava_programy: 35,
+  };
+  for (const topic of VYCHOVA_TOPICS) {
+    assert.equal(
+      QUESTIONS_BY_TOPIC[topic.id].length,
+      expectedVychovaCounts[topic.id],
+      `Unexpected question count for vychova topic ${topic.id}`,
+    );
+  }
+
+  assert.equal(TOPICS.length, 29);
+  assert.equal(ALL_QUESTIONS.length, 1450);
 });
 
-test('all 1210 questions have unique IDs, valid options, valid correctIndices, images, and explanations', () => {
+test('all 1450 questions have unique IDs, valid options, valid correctIndices, images, and explanations', () => {
   const seen = new Set<string>();
   let cardioMulti = 0;
   let pedMulti = 0;
   let ppMulti = 0;
+  let vkzMulti = 0;
   let imageCount = 0;
   let pedImages = 0;
   let ppImages = 0;
@@ -117,11 +140,12 @@ test('all 1210 questions have unique IDs, valid options, valid correctIndices, i
     if (isMultiSelect(q)) {
       if (q.topic.startsWith('ped_')) pedMulti += 1;
       else if (q.topic.startsWith('pp_')) ppMulti += 1;
+      else if (q.topic.startsWith('vkz_')) vkzMulti += 1;
       else cardioMulti += 1;
 
-      if (q.topic.startsWith('pp_')) {
+      if (q.topic.startsWith('pp_') || q.topic.startsWith('vkz_')) {
         const match = q.question.match(/\(vyber\s+(\d+)/i);
-        assert.ok(match, `Primární péče multi-select ${q.id} should specify (vyber N)`);
+        assert.ok(match, `Multi-select ${q.id} should specify (vyber N)`);
         assert.equal(Number(match[1]), q.correctIndices.length, `Count mismatch in ${q.id}`);
       }
     }
@@ -153,6 +177,7 @@ test('all 1210 questions have unique IDs, valid options, valid correctIndices, i
   assert.ok(cardioMulti >= 60, `Expected substantial cardio multi-select questions, got ${cardioMulti}`);
   assert.ok(pedMulti >= 60, `Expected substantial pediatrie multi-select questions, got ${pedMulti}`);
   assert.ok(ppMulti >= 25, `Expected substantial primarni multi-select questions, got ${ppMulti}`);
+  assert.ok(vkzMulti >= 60, `Expected substantial vychova multi-select questions, got ${vkzMulti}`);
   assert.ok(pedImages >= 28, `Expected >=28 pediatrie images, got ${pedImages}`);
   assert.ok(ppImages >= 52, `Expected >=52 primarni images, got ${ppImages}`);
   assert.ok(imageCount >= 130, `Expected >=130 total image questions, got ${imageCount}`);
@@ -241,6 +266,26 @@ test('generateQuiz balances across topics for both Kardiologie and Pediatrie', (
   }
   for (const topic of PRIMARNI_TOPICS) {
     assert.equal(ppCounts.get(topic.id), 3);
+  }
+
+  const vkzGen = generateQuiz(
+    VYCHOVA_QUESTIONS,
+    {
+      selectedTopics: VYCHOVA_TOPICS.map((t) => t.id),
+      questionCount: 18,
+      filterMode: 'all',
+      shuffleOptions: true,
+    },
+    [],
+    createSeededRng(2026),
+  );
+  assert.equal(vkzGen.length, 18);
+  const vkzCounts = new Map<string, number>();
+  for (const q of vkzGen) {
+    vkzCounts.set(q.topic, (vkzCounts.get(q.topic) ?? 0) + 1);
+  }
+  for (const topic of VYCHOVA_TOPICS) {
+    assert.equal(vkzCounts.get(topic.id), 3);
   }
 });
 

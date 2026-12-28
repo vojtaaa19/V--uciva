@@ -5,6 +5,7 @@ import { ICHS_QUESTIONS } from './ichs';
 import { INSUFICIENCE_QUESTIONS } from './insuficience';
 import { PEDIATRIE_QUESTIONS, PEDIATRIE_QUESTIONS_BY_TOPIC } from './pediatrie';
 import { PRIMARNI_QUESTIONS, PRIMARNI_QUESTIONS_BY_TOPIC } from './primarni';
+import { VYCHOVA_QUESTIONS, VYCHOVA_QUESTIONS_BY_TOPIC } from './vychova';
 import { VYSETROVACI_QUESTIONS } from './vysetrovaci';
 
 export const CARDIO_QUESTIONS: QuizQuestion[] = [
@@ -15,18 +16,20 @@ export const CARDIO_QUESTIONS: QuizQuestion[] = [
   ...VYSETROVACI_QUESTIONS,
 ];
 
-export { PEDIATRIE_QUESTIONS, PRIMARNI_QUESTIONS };
+export { PEDIATRIE_QUESTIONS, PRIMARNI_QUESTIONS, VYCHOVA_QUESTIONS };
 
 export const ALL_QUESTIONS: QuizQuestion[] = [
   ...CARDIO_QUESTIONS,
   ...PEDIATRIE_QUESTIONS,
   ...PRIMARNI_QUESTIONS,
+  ...VYCHOVA_QUESTIONS,
 ];
 
 export const QUESTIONS_BY_SUBJECT: Record<SubjectId, QuizQuestion[]> = {
   kardiologie: CARDIO_QUESTIONS,
   pediatrie: PEDIATRIE_QUESTIONS,
   primarni_pece: PRIMARNI_QUESTIONS,
+  vychova_ke_zdravi: VYCHOVA_QUESTIONS,
 };
 
 export const QUESTIONS_BY_TOPIC: Record<TopicId, QuizQuestion[]> = {
@@ -37,4 +40,5 @@ export const QUESTIONS_BY_TOPIC: Record<TopicId, QuizQuestion[]> = {
   vysetrovaci: VYSETROVACI_QUESTIONS,
   ...PEDIATRIE_QUESTIONS_BY_TOPIC,
   ...PRIMARNI_QUESTIONS_BY_TOPIC,
+  ...VYCHOVA_QUESTIONS_BY_TOPIC,
 };

@@ -82,28 +82,28 @@ export function BankView({
   if (subject.comingSoon) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-        <section className="rounded-3xl border border-[#ffd6e0] bg-white p-8 text-center shadow-sm sm:p-12">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#ffd6e0] bg-[#fff7fa]">
-            <Stethoscope className="h-8 w-8 text-[#be123c]" aria-hidden="true" />
+        <section className="rounded-3xl border border-[#ffd6e0] bg-white p-8 text-center shadow-sm dark:border-[#3b2735] dark:bg-[#1e151c] sm:p-12">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#ffd6e0] bg-[#fff7fa] dark:border-[#4a3142] dark:bg-[#271c25]">
+            <Stethoscope className="h-8 w-8 text-[#be123c] dark:text-[#fb7185]" aria-hidden="true" />
           </div>
-          <h1 className="font-[Outfit] text-2xl font-bold text-[#2b151b] sm:text-3xl">
+          <h1 className="font-[Outfit] text-2xl font-bold text-[#2b151b] dark:text-[#f7ebf0] sm:text-3xl">
             Banka otázek — {subject.title}
           </h1>
-          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#6c4652]">
+          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#6c4652] dark:text-[#cbb3be]">
             {subject.comingSoonText ?? subject.heroDescription}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => onSelectSubject('kardiologie')}
-              className="rounded-xl bg-[#be123c] px-4 py-2 text-xs font-semibold text-white hover:bg-[#9f1239]"
+              className="rounded-xl bg-[#be123c] px-4 py-2 text-xs font-semibold text-white hover:bg-[#9f1239] dark:hover:bg-[#e11d48]"
             >
               Otevřít Kardiologii
             </button>
             <button
               type="button"
               onClick={() => onSelectSubject('pediatrie')}
-              className="rounded-xl border border-[#ffd6e0] bg-[#fff7fa] px-4 py-2 text-xs font-semibold text-[#881337] hover:bg-[#fff0f4]"
+              className="rounded-xl border border-[#ffd6e0] bg-[#fff7fa] px-4 py-2 text-xs font-semibold text-[#881337] hover:bg-[#fff0f4] dark:border-[#4a3142] dark:bg-[#3a1c2a] dark:text-[#fda4af] dark:hover:bg-[#492234]"
             >
               Otevřít Pediatrii
             </button>
@@ -126,36 +126,41 @@ export function BankView({
   const remaining = Math.max(0, filtered.length - shown.length);
   const nextBatch = Math.min(PAGE_SIZE, remaining);
 
-  const searchPlaceholder = subject.hasEkg
-    ? 'Hledat téma, lék, EKG nález (např. fibrilace, troponin, manžeta)...'
-    : 'Hledat téma, nemoc, lék nebo pojem (např. celiakie, očkování, Apgarová, DKA)...';
+  const searchPlaceholder =
+    subject.id === 'kardiologie'
+      ? 'Hledat téma, lék, EKG nález (např. fibrilace, troponin, manžeta)...'
+      : subject.id === 'primarni_pece'
+        ? 'Hledat téma, škálu nebo výkon (např. SPIKES, ABI, biofilm, SCORE2)...'
+        : subject.id === 'vychova_ke_zdravi'
+          ? 'Hledat pojem, zákon nebo téma (např. WHO, PIVO, BMI, Zdraví 2030)...'
+          : 'Hledat téma, nemoc, lék nebo pojem (např. celiakie, očkování, Apgarová, DKA)...';
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#2b151b] sm:text-3xl">
+          <h1 className="text-2xl font-bold text-[#2b151b] dark:text-[#f7ebf0] sm:text-3xl">
             {subject.hasEkg
               ? 'Banka otázek a EKG atlas'
               : `Banka otázek — ${subject.title}`}
           </h1>
-          <p className="mt-1 text-sm text-[#6c4652]">
+          <p className="mt-1 text-sm text-[#6c4652] dark:text-[#cbb3be]">
             {subject.hasEkg
               ? `Prohlížej všech ${allQuestions.length} otázek, procvičuj EKG křivky i tabulky z přednášek a odhaluj správné odpovědi.`
               : `Prohlížej všech ${allQuestions.length} otázek z ${topics.length} okruhů přednášek a odhaluj správné odpovědi s vysvětlením.`}
           </p>
         </div>
-        <span className="tabular-nums text-sm font-semibold text-[#be123c]">
+        <span className="tabular-nums text-sm font-semibold text-[#be123c] dark:text-[#fb7185]">
           Nalezeno {filtered.length} otázek
         </span>
       </div>
 
       {/* Filters */}
-      <div className="mb-6 space-y-4 rounded-2xl border border-[#ffd6e0] bg-white p-4 sm:p-5">
+      <div className="mb-6 space-y-4 rounded-2xl border border-[#ffd6e0] bg-white p-4 dark:border-[#3b2735] dark:bg-[#1e151c] sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9b7380]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9b7380] dark:text-[#a28794]"
               aria-hidden="true"
             />
             <input
@@ -167,7 +172,7 @@ export function BankView({
               }}
               placeholder={searchPlaceholder}
               aria-label="Hledat v bance otázek"
-              className="w-full rounded-xl border border-[#f1d4de] bg-[#fffafc] py-2.5 pl-9 pr-3 text-sm text-[#2b151b] placeholder:text-[#9b7380] focus:border-[#be123c] focus:outline-none"
+              className="w-full rounded-xl border border-[#f1d4de] bg-[#fffafc] py-2.5 pl-9 pr-3 text-sm text-[#2b151b] placeholder:text-[#9b7380] focus:border-[#be123c] focus:outline-none dark:border-[#4a3142] dark:bg-[#271c25] dark:text-[#f7ebf0] dark:placeholder:text-[#a28794] dark:focus:border-[#fb7185]"
             />
           </div>
           <select
@@ -177,7 +182,7 @@ export function BankView({
               setLimit(PAGE_SIZE);
             }}
             aria-label="Filtrovat podle okruhu"
-            className="rounded-xl border border-[#f1d4de] bg-[#fffafc] px-3 py-2.5 text-sm font-medium text-[#2b151b] focus:border-[#be123c] focus:outline-none"
+            className="rounded-xl border border-[#f1d4de] bg-[#fffafc] px-3 py-2.5 text-sm font-medium text-[#2b151b] focus:border-[#be123c] focus:outline-none dark:border-[#4a3142] dark:bg-[#271c25] dark:text-[#f7ebf0] dark:focus:border-[#fb7185]"
           >
             <option value="all">Všechny okruhy ({allQuestions.length})</option>
             {topics.map((t) => {
@@ -191,7 +196,7 @@ export function BankView({
           </select>
         </div>
 
-        <div className="flex flex-wrap gap-4 text-sm text-[#6c4652]">
+        <div className="flex flex-wrap gap-4 text-sm text-[#6c4652] dark:text-[#cbb3be]">
           {subject.hasEkg && (
             <label className="inline-flex cursor-pointer items-center gap-2">
               <input
@@ -242,11 +247,11 @@ export function BankView({
           return (
             <article
               key={item.id}
-              className="flex flex-col justify-between rounded-2xl border border-[#ffdce5] bg-white p-5"
+              className="flex flex-col justify-between rounded-2xl border border-[#ffdce5] bg-white p-5 dark:border-[#3b2735] dark:bg-[#1e151c]"
             >
               <div>
-                <div className="mb-2 flex items-center gap-2 text-xs text-[#6c4652]">
-                  <span className="font-semibold text-[#881337]">
+                <div className="mb-2 flex items-center gap-2 text-xs text-[#6c4652] dark:text-[#a28794]">
+                  <span className="font-semibold text-[#881337] dark:text-[#fda4af]">
                     {TOPIC_MAP[item.topic].shortTitle}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -263,7 +268,7 @@ export function BankView({
                   )}
                 </div>
 
-                <h2 className="text-base font-semibold leading-snug text-[#2b151b]">
+                <h2 className="text-base font-semibold leading-snug text-[#2b151b] dark:text-[#f7ebf0]">
                   {item.question}
                 </h2>
 
@@ -277,7 +282,7 @@ export function BankView({
                         caption: item.imageCaption,
                       })
                     }
-                    className="group relative mt-3 block w-full overflow-hidden rounded-xl border border-[#ffe4ec] bg-[#fffafc] p-2"
+                    className="group relative mt-3 block w-full overflow-hidden rounded-xl border border-[#ffe4ec] bg-[#fffafc] p-2 dark:border-[#4a3142] dark:bg-[#f8f5f6]"
                   >
                     <img
                       src={item.image}
@@ -297,18 +302,18 @@ export function BankView({
                 <button
                   type="button"
                   onClick={() => toggleReveal(item.id)}
-                  className="w-full rounded-lg border border-[#ffd6e0] bg-[#fff0f4] py-2 text-xs font-semibold text-[#881337] transition-colors hover:bg-[#ffe0e8]"
+                  className="w-full rounded-lg border border-[#ffd6e0] bg-[#fff0f4] py-2 text-xs font-semibold text-[#881337] transition-colors hover:bg-[#ffe0e8] dark:border-[#4a3142] dark:bg-[#3a1c2a] dark:text-[#fda4af] dark:hover:bg-[#492234]"
                 >
                   {isOpen ? 'Skrýt odpověď' : 'Zobrazit správnou odpověď'}
                 </button>
                 {isOpen && (
-                  <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs leading-relaxed text-emerald-950">
+                  <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs leading-relaxed text-emerald-950 dark:border-emerald-700/70 dark:bg-emerald-950/55 dark:text-emerald-100">
                     <ul className="list-disc space-y-0.5 pl-4 font-semibold">
                       {item.correctIndices.map((idx) => (
                         <li key={idx}>{item.options[idx]}</li>
                       ))}
                     </ul>
-                    <p className="mt-2 text-emerald-900">{item.explanation}</p>
+                    <p className="mt-2 text-emerald-900 dark:text-emerald-200">{item.explanation}</p>
                   </div>
                 )}
               </div>
@@ -319,13 +324,13 @@ export function BankView({
 
       {remaining > 0 && (
         <div className="mt-6 flex flex-col items-center gap-2 text-center">
-          <p className="tabular-nums text-xs text-[#6c4652]">
+          <p className="tabular-nums text-xs text-[#6c4652] dark:text-[#cbb3be]">
             Zobrazeno {shown.length} z {filtered.length} otázek
           </p>
           <button
             type="button"
             onClick={() => setLimit((prev) => prev + PAGE_SIZE)}
-            className="rounded-xl border border-[#ffd6e0] bg-white px-5 py-2.5 text-sm font-semibold text-[#881337] shadow-xs transition-colors hover:bg-[#fff0f4] hover:text-[#be123c]"
+            className="rounded-xl border border-[#ffd6e0] bg-white px-5 py-2.5 text-sm font-semibold text-[#881337] shadow-xs transition-colors hover:bg-[#fff0f4] hover:text-[#be123c] dark:border-[#4a3142] dark:bg-[#271c25] dark:text-[#fda4af] dark:hover:bg-[#3a1c2a] dark:hover:text-[#f7ebf0]"
           >
             Zobrazit dalších {nextBatch} otázek
           </button>

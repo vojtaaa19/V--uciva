@@ -1,4 +1,8 @@
-export type SubjectId = 'kardiologie' | 'pediatrie' | 'primarni_pece';
+export type SubjectId =
+  | 'kardiologie'
+  | 'pediatrie'
+  | 'primarni_pece'
+  | 'vychova_ke_zdravi';
 
 export type CardioTopicId =
   | 'arytmie'
@@ -29,7 +33,19 @@ export type PrimarniTopicId =
   | 'pp_prevence_vpl'
   | 'pp_bezne_dg';
 
-export type TopicId = CardioTopicId | PediatrieTopicId | PrimarniTopicId;
+export type VychovaTopicId =
+  | 'vkz_verejne_zdravotnictvi'
+  | 'vkz_zdravi_prevence'
+  | 'vkz_zivotni_styl'
+  | 'vkz_zavislosti_stres'
+  | 'vkz_neinfekcni_nadory'
+  | 'vkz_sprava_programy';
+
+export type TopicId =
+  | CardioTopicId
+  | PediatrieTopicId
+  | PrimarniTopicId
+  | VychovaTopicId;
 
 export type QuestionFilterMode =
   | 'all'

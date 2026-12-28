@@ -8,6 +8,7 @@ import {
   Layers,
   Play,
   RotateCcw,
+  ShieldCheck,
   Shuffle,
   Stethoscope,
 } from 'lucide-react';
@@ -64,24 +65,24 @@ export function GeneratorView({
   if (subject.comingSoon) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 md:py-16">
-        <section className="rounded-3xl border border-[#ffd6e0] bg-white p-8 text-center shadow-sm sm:p-12">
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#ffd6e0] bg-[#fff7fa]">
-            <Stethoscope className="h-9 w-9 text-[#be123c]" aria-hidden="true" />
+        <section className="rounded-3xl border border-[#ffd6e0] bg-white p-8 text-center shadow-sm dark:border-[#3b2735] dark:bg-[#1e151c] sm:p-12">
+          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#ffd6e0] bg-[#fff7fa] dark:border-[#4a3142] dark:bg-[#271c25]">
+            <Stethoscope className="h-9 w-9 text-[#be123c] dark:text-[#fb7185]" aria-hidden="true" />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#be123c]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#be123c] dark:text-[#fb7185]">
             Pro sestry · Připravujeme
           </p>
-          <h1 className="mt-2 font-[Outfit] text-3xl font-bold tracking-tight text-[#2b151b] sm:text-4xl">
+          <h1 className="mt-2 font-[Outfit] text-3xl font-bold tracking-tight text-[#2b151b] dark:text-[#f7ebf0] sm:text-4xl">
             {subject.heroTitle}
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-[#6c4652]">
+          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-[#6c4652] dark:text-[#cbb3be]">
             {subject.comingSoonText ?? subject.heroDescription}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => onSelectSubject('kardiologie')}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#be123c] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#9f1239]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#be123c] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#9f1239] dark:hover:bg-[#e11d48]"
             >
               <HeartPulse className="h-4 w-4" aria-hidden="true" />
               <span>Procvičovat Kardiologii</span>
@@ -89,7 +90,7 @@ export function GeneratorView({
             <button
               type="button"
               onClick={() => onSelectSubject('pediatrie')}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#ffd6e0] bg-[#fff7fa] px-5 py-2.5 text-sm font-semibold text-[#881337] transition-colors hover:bg-[#fff0f4]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#ffd6e0] bg-[#fff7fa] px-5 py-2.5 text-sm font-semibold text-[#881337] transition-colors hover:bg-[#fff0f4] dark:border-[#4a3142] dark:bg-[#3a1c2a] dark:text-[#fda4af] dark:hover:bg-[#492234]"
             >
               <Baby className="h-4 w-4" aria-hidden="true" />
               <span>Procvičovat Pediatrii</span>
@@ -161,8 +162,8 @@ export function GeneratorView({
           <div>
             <div className="mb-5 flex items-center gap-4">
               <DoctorIcon size={68} className="animate-soft-float shrink-0" />
-              <div className="text-sm text-[#6c4652]">
-                <p className="font-semibold text-[#881337]">
+              <div className="text-sm text-[#6c4652] dark:text-[#cbb3be]">
+                <p className="font-semibold text-[#881337] dark:text-[#fda4af]">
                   Pro sestry · {subject.title}
                 </p>
                 <p className="tabular-nums">
@@ -172,21 +173,21 @@ export function GeneratorView({
               </div>
             </div>
 
-            <h1 className="text-3xl font-bold leading-[1.15] tracking-tight text-[#2b151b] sm:text-4xl lg:text-[42px]">
+            <h1 className="text-3xl font-bold leading-[1.15] tracking-tight text-[#2b151b] dark:text-[#f7ebf0] sm:text-4xl lg:text-[42px]">
               {subject.heroTitle}
             </h1>
 
-            <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-[#6c4652]">
+            <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-[#6c4652] dark:text-[#cbb3be]">
               {subject.heroDescription}
             </p>
           </div>
 
           {/* Subject Visual Summary Box */}
-          <div className="rounded-2xl border border-[#ffd6e0] bg-white p-5">
+          <div className="rounded-2xl border border-[#ffd6e0] bg-white p-5 dark:border-[#3b2735] dark:bg-[#1e151c]">
             {subject.hasEkg ? (
               <svg
                 viewBox="0 0 360 54"
-                className="mb-4 h-11 w-full text-[#e11d48]"
+                className="mb-4 h-11 w-full text-[#e11d48] dark:text-[#fb7185]"
                 fill="none"
                 aria-hidden="true"
               >
@@ -199,30 +200,30 @@ export function GeneratorView({
                 />
               </svg>
             ) : (
-              <div className="mb-4 flex items-center gap-3 text-sm text-[#6c4652]">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff0f4] text-[#be123c]">
+              <div className="mb-4 flex items-center gap-3 text-sm text-[#6c4652] dark:text-[#cbb3be]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff0f4] text-[#be123c] dark:bg-[#3a1c2a] dark:text-[#fb7185]">
                   <BookOpen className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <p className="leading-snug">{subject.sourceSummary}</p>
               </div>
             )}
 
-            <dl className="grid grid-cols-3 gap-4 border-t border-[#fff0f4] pt-4 text-left">
+            <dl className="grid grid-cols-3 gap-4 border-t border-[#fff0f4] pt-4 text-left dark:border-[#2e1e29]">
               <div>
-                <dt className="text-xs text-[#6c4652]">Celkem otázek</dt>
-                <dd className="tabular-nums mt-0.5 font-[Outfit] text-xl font-bold text-[#881337]">
+                <dt className="text-xs text-[#6c4652] dark:text-[#a28794]">Celkem otázek</dt>
+                <dd className="tabular-nums mt-0.5 font-[Outfit] text-xl font-bold text-[#881337] dark:text-[#fda4af]">
                   {allQuestions.length}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#6c4652]">Zvládnuto</dt>
-                <dd className="tabular-nums mt-0.5 font-[Outfit] text-xl font-bold text-[#be123c]">
+                <dt className="text-xs text-[#6c4652] dark:text-[#a28794]">Zvládnuto</dt>
+                <dd className="tabular-nums mt-0.5 font-[Outfit] text-xl font-bold text-[#be123c] dark:text-[#fb7185]">
                   {masteredTotal}/{answeredTotal || 0}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#6c4652]">K zopakování</dt>
-                <dd className="tabular-nums mt-0.5 font-[Outfit] text-xl font-bold text-[#2b151b]">
+                <dt className="text-xs text-[#6c4652] dark:text-[#a28794]">K zopakování</dt>
+                <dd className="tabular-nums mt-0.5 font-[Outfit] text-xl font-bold text-[#2b151b] dark:text-[#f7ebf0]">
                   {scopedMissedIds.length}
                 </dd>
               </div>
@@ -231,18 +232,18 @@ export function GeneratorView({
         </div>
 
         {/* Right generator control panel */}
-        <div className="flex flex-col justify-between rounded-2xl border border-[#ffd6e0] bg-white p-6 shadow-sm sm:p-7 lg:col-span-7">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#ffd6e0] bg-white p-6 shadow-sm dark:border-[#3b2735] dark:bg-[#1e151c] sm:p-7 lg:col-span-7">
           <div className="space-y-6">
             {/* Step 1: Topics */}
             <div>
               <div className="mb-3 flex items-center justify-between gap-3">
-                <h2 className="text-base font-semibold text-[#2b151b]">
+                <h2 className="text-base font-semibold text-[#2b151b] dark:text-[#f7ebf0]">
                   1. Vyber studijní okruhy
                 </h2>
                 <button
                   type="button"
                   onClick={selectAllTopics}
-                  className="shrink-0 whitespace-nowrap text-xs font-semibold text-[#be123c] hover:underline"
+                  className="shrink-0 whitespace-nowrap text-xs font-semibold text-[#be123c] hover:underline dark:text-[#fb7185]"
                 >
                   Vybrat vše ({topics.length})
                 </button>
@@ -262,8 +263,8 @@ export function GeneratorView({
                       aria-pressed={selected}
                       className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#be123c] ${
                         selected
-                          ? 'border-[#e11d48] bg-[#fff0f4] text-[#881337]'
-                          : 'border-[#f3d9e2] bg-[#fffafc] text-[#6c4652] hover:border-[#fec2d2] hover:text-[#2b151b]'
+                          ? 'border-[#e11d48] bg-[#fff0f4] text-[#881337] dark:border-[#fb7185]/80 dark:bg-[#3a1c2a] dark:text-[#fda4af]'
+                          : 'border-[#f3d9e2] bg-[#fffafc] text-[#6c4652] hover:border-[#fec2d2] hover:text-[#2b151b] dark:border-[#3b2735] dark:bg-[#271c25] dark:text-[#cbb3be] dark:hover:border-[#4a3142] dark:hover:text-[#f7ebf0]'
                       }`}
                     >
                       <span className="truncate text-sm font-medium">
@@ -271,7 +272,9 @@ export function GeneratorView({
                       </span>
                       <span
                         className={`tabular-nums shrink-0 text-xs font-semibold ${
-                          selected ? 'text-[#be123c]' : 'text-[#9b7380]'
+                          selected
+                            ? 'text-[#be123c] dark:text-[#fb7185]'
+                            : 'text-[#9b7380] dark:text-[#a28794]'
                         }`}
                       >
                         {topicCount} ot.
@@ -284,7 +287,7 @@ export function GeneratorView({
 
             {/* Step 2: Filter mode */}
             <div>
-              <h2 className="mb-3 text-base font-semibold text-[#2b151b]">
+              <h2 className="mb-3 text-base font-semibold text-[#2b151b] dark:text-[#f7ebf0]">
                 2. Zaměření testu
               </h2>
               <div className="flex flex-wrap gap-2">
@@ -304,8 +307,8 @@ export function GeneratorView({
                       title={opt.hint}
                       className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#be123c] disabled:cursor-not-allowed disabled:opacity-45 ${
                         active
-                          ? 'border-[#be123c] bg-[#be123c] text-white'
-                          : 'border-[#f3d9e2] bg-white text-[#6c4652] hover:border-[#fec2d2] hover:text-[#2b151b]'
+                          ? 'border-[#be123c] bg-[#be123c] text-white dark:border-[#e11d48]'
+                          : 'border-[#f3d9e2] bg-white text-[#6c4652] hover:border-[#fec2d2] hover:text-[#2b151b] dark:border-[#3b2735] dark:bg-[#271c25] dark:text-[#cbb3be] dark:hover:border-[#4a3142] dark:hover:text-[#f7ebf0]'
                       }`}
                     >
                       {opt.mode === 'all' && <Layers className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -325,12 +328,12 @@ export function GeneratorView({
               <div className="mb-2 flex items-baseline justify-between gap-4">
                 <label
                   htmlFor="question-count-slider"
-                  className="text-base font-semibold text-[#2b151b]"
+                  className="text-base font-semibold text-[#2b151b] dark:text-[#f7ebf0]"
                 >
                   3. Počet otázek v testu
                 </label>
-                <span className="tabular-nums text-sm text-[#6c4652]">
-                  <strong className="font-[Outfit] text-2xl font-bold text-[#be123c]">
+                <span className="tabular-nums text-sm text-[#6c4652] dark:text-[#cbb3be]">
+                  <strong className="font-[Outfit] text-2xl font-bold text-[#be123c] dark:text-[#fb7185]">
                     {effectiveCount}
                   </strong>{' '}
                   / {maxAvailable} dostupných
@@ -363,8 +366,8 @@ export function GeneratorView({
                     }
                     className={`tabular-nums rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
                       effectiveCount === n
-                        ? 'border-[#e11d48] bg-[#fff0f4] text-[#be123c]'
-                        : 'border-[#f3d9e2] text-[#6c4652] hover:bg-[#fff0f4]'
+                        ? 'border-[#e11d48] bg-[#fff0f4] text-[#be123c] dark:border-[#fb7185] dark:bg-[#3a1c2a] dark:text-[#fda4af]'
+                        : 'border-[#f3d9e2] text-[#6c4652] hover:bg-[#fff0f4] dark:border-[#3b2735] dark:text-[#cbb3be] dark:hover:bg-[#271c25]'
                     }`}
                   >
                     {n}
@@ -378,8 +381,8 @@ export function GeneratorView({
                     }
                     className={`tabular-nums rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
                       effectiveCount === maxAvailable
-                        ? 'border-[#e11d48] bg-[#fff0f4] text-[#be123c]'
-                        : 'border-[#f3d9e2] text-[#6c4652] hover:bg-[#fff0f4]'
+                        ? 'border-[#e11d48] bg-[#fff0f4] text-[#be123c] dark:border-[#fb7185] dark:bg-[#3a1c2a] dark:text-[#fda4af]'
+                        : 'border-[#f3d9e2] text-[#6c4652] hover:bg-[#fff0f4] dark:border-[#3b2735] dark:text-[#cbb3be] dark:hover:bg-[#271c25]'
                     }`}
                   >
                     Vše ({maxAvailable})
@@ -390,8 +393,8 @@ export function GeneratorView({
           </div>
 
           {/* Footer options + Generate CTA */}
-          <div className="mt-7 flex flex-col gap-4 border-t border-[#fff0f4] pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-[#6c4652]">
+          <div className="mt-7 flex flex-col gap-4 border-t border-[#fff0f4] pt-5 dark:border-[#2e1e29] sm:flex-row sm:items-center sm:justify-between">
+            <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-[#6c4652] dark:text-[#cbb3be]">
               <input
                 type="checkbox"
                 checked={config.shuffleOptions}
@@ -403,7 +406,7 @@ export function GeneratorView({
                 }
                 className="h-4 w-4 rounded accent-[#be123c]"
               />
-              <Shuffle className="h-4 w-4 text-[#be123c]" aria-hidden="true" />
+              <Shuffle className="h-4 w-4 text-[#be123c] dark:text-[#fb7185]" aria-hidden="true" />
               <span>Zamíchat pořadí odpovědí</span>
             </label>
 
@@ -411,14 +414,14 @@ export function GeneratorView({
               type="button"
               onClick={onStartQuiz}
               disabled={effectiveCount === 0}
-              className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#be123c] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#9f1239] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#be123c] disabled:cursor-not-allowed disabled:bg-[#d6a3b1]"
+              className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#be123c] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#9f1239] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#be123c] disabled:cursor-not-allowed disabled:bg-[#d6a3b1] dark:hover:bg-[#e11d48] dark:disabled:bg-[#5c3040] dark:disabled:text-[#cbb3be]"
             >
               <Play className="h-4 w-4 fill-current" aria-hidden="true" />
               <span>Vygenerovat test ({effectiveCount})</span>
             </button>
           </div>
           {maxAvailable === 0 && (
-            <p className="mt-3 text-xs font-medium text-[#be123c]">
+            <p className="mt-3 text-xs font-medium text-[#be123c] dark:text-[#fb7185]">
               Vyber prosím alespoň jeden okruh nebo změň filtr, aby bylo z čeho test vygenerovat.
             </p>
           )}
@@ -430,11 +433,11 @@ export function GeneratorView({
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
           <h2
             id="topics-heading"
-            className="text-xl font-bold tracking-tight text-[#2b151b]"
+            className="text-xl font-bold tracking-tight text-[#2b151b] dark:text-[#f7ebf0]"
           >
             Přehled okruhů — {subject.title}
           </h2>
-          <p className="text-sm text-[#6c4652]">
+          <p className="text-sm text-[#6c4652] dark:text-[#cbb3be]">
             Kliknutím na okruh rychle spustíš procvičování celého tématu
           </p>
         </div>
@@ -452,47 +455,54 @@ export function GeneratorView({
             return (
               <div
                 key={topic.id}
-                className="flex flex-col justify-between rounded-2xl border border-[#ffdce5] bg-white p-5 transition-colors hover:border-[#fda4af]"
+                className="flex flex-col justify-between rounded-2xl border border-[#ffdce5] bg-white p-5 transition-colors hover:border-[#fda4af] dark:border-[#3b2735] dark:bg-[#1e151c] dark:hover:border-[#fb7185]/60"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#6c4652]">
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#6c4652] dark:text-[#a28794]">
                     <span>
                       {String(topic.order).padStart(2, '0')}. {topic.sourceLabel}
                     </span>
-                    {subject.hasEkg ? (
-                      <HeartPulse className="h-4 w-4 shrink-0 text-[#e11d48]" aria-hidden="true" />
-                    ) : (
-                      <Baby className="h-4 w-4 shrink-0 text-[#db2777]" aria-hidden="true" />
+                    {subject.id === 'kardiologie' && (
+                      <HeartPulse className="h-4 w-4 shrink-0 text-[#e11d48] dark:text-[#fb7185]" aria-hidden="true" />
+                    )}
+                    {subject.id === 'pediatrie' && (
+                      <Baby className="h-4 w-4 shrink-0 text-[#db2777] dark:text-[#f472b6]" aria-hidden="true" />
+                    )}
+                    {subject.id === 'primarni_pece' && (
+                      <Stethoscope className="h-4 w-4 shrink-0 text-[#be123c] dark:text-[#fb7185]" aria-hidden="true" />
+                    )}
+                    {subject.id === 'vychova_ke_zdravi' && (
+                      <ShieldCheck className="h-4 w-4 shrink-0 text-[#be123c] dark:text-[#fb7185]" aria-hidden="true" />
                     )}
                   </div>
-                  <h3 className="mt-2 text-lg font-bold text-[#2b151b]">
+                  <h3 className="mt-2 text-lg font-bold text-[#2b151b] dark:text-[#f7ebf0]">
                     {topic.title}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#6c4652]">
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#6c4652] dark:text-[#cbb3be]">
                     {topic.description}
                   </p>
                 </div>
 
                 <div className="mt-5">
-                  <div className="mb-2 flex items-center justify-between text-xs text-[#6c4652]">
+                  <div className="mb-2 flex items-center justify-between text-xs text-[#6c4652] dark:text-[#cbb3be]">
                     <span className="tabular-nums">
                       {qs.length} otázek · {multiCount} více správných
                       {imgCount > 0 ? ` · ${imgCount} obr.` : ''}
                     </span>
-                    <span className="tabular-nums font-semibold text-[#be123c]">
+                    <span className="tabular-nums font-semibold text-[#be123c] dark:text-[#fb7185]">
                       {pct} %
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#fff0f4]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#fff0f4] dark:bg-[#2e1e29]">
                     <div
-                      className="h-full rounded-full bg-[#e11d48] transition-all duration-300"
+                      className="h-full rounded-full bg-[#e11d48] transition-all duration-300 dark:bg-[#fb7185]"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => onStartSingleTopic(topic.id)}
-                    className="mt-4 w-full rounded-lg border border-[#ffd6e0] bg-[#fffafc] py-2 text-xs font-semibold text-[#881337] transition-colors hover:bg-[#fff0f4] hover:text-[#be123c]"
+                    className="mt-4 w-full rounded-lg border border-[#ffd6e0] bg-[#fffafc] py-2 text-xs font-semibold text-[#881337] transition-colors hover:bg-[#fff0f4] hover:text-[#be123c] dark:border-[#4a3142] dark:bg-[#271c25] dark:text-[#fda4af] dark:hover:bg-[#3a1c2a] dark:hover:text-[#f7ebf0]"
                   >
                     Spustit okruh {topic.shortTitle}
                   </button>

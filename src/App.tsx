@@ -39,12 +39,31 @@ import {
 } from './utils/storage';
 
 const SUBJECT_STORAGE_KEY = 'prosestricky_subject_v1';
+const THEME_STORAGE_KEY = 'prosestricky_theme_v1';
+
+type ThemeMode = 'light' | 'dark';
+
+function loadInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (raw === 'dark' || raw === 'light') return raw;
+  } catch {
+    // ignore storage errors
+  }
+  return 'light';
+}
 
 function loadInitialSubject(): SubjectId {
   if (typeof window === 'undefined') return 'kardiologie';
   try {
     const raw = window.localStorage.getItem(SUBJECT_STORAGE_KEY);
-    if (raw === 'kardiologie' || raw === 'pediatrie' || raw === 'primarni_pece') {
+    if (
+      raw === 'kardiologie' ||
+      raw === 'pediatrie' ||
+      raw === 'primarni_pece' ||
+      raw === 'vychova_ke_zdravi'
+    ) {
       return raw;
     }
   } catch {
@@ -63,6 +82,7 @@ function createDefaultConfig(subjectId: SubjectId): QuizConfig {
 }
 
 export default function App() {
+  const [theme, setTheme] = useState<ThemeMode>(() => loadInitialTheme());
   const [activeSubject, setActiveSubject] = useState<SubjectId>(() =>
     loadInitialSubject(),
   );
@@ -93,9 +113,26 @@ export default function App() {
       kardiologie: QUESTIONS_BY_SUBJECT.kardiologie.length,
       pediatrie: QUESTIONS_BY_SUBJECT.pediatrie.length,
       primarni_pece: QUESTIONS_BY_SUBJECT.primarni_pece.length,
+      vychova_ke_zdravi: QUESTIONS_BY_SUBJECT.vychova_ke_zdravi.length,
     }),
     [],
   );
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+      root.style.colorScheme = 'dark';
+    } else {
+      root.classList.remove('dark');
+      root.style.colorScheme = 'light';
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
 
   useEffect(() => {
     saveProgress(progress);
@@ -108,6 +145,10 @@ export default function App() {
       // ignore storage errors
     }
   }, [activeSubject]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const handleSelectSubject = useCallback((nextSubject: SubjectId) => {
     setActiveSubject(nextSubject);
@@ -285,11 +326,13 @@ export default function App() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#fffafc] text-[#2b151b]">
+    <div className="flex min-h-screen flex-col bg-[#fffafc] text-[#2b151b] transition-colors duration-200 dark:bg-[#140e13] dark:text-[#f7ebf0]">
       <HeaderBar
         activeView={view}
         activeSubject={activeSubject}
         questionCounts={questionCounts}
+        isDark={theme === 'dark'}
+        onToggleTheme={handleToggleTheme}
         onSelectSubject={handleSelectSubject}
         onNavigate={(next) => {
           setView(next);
@@ -358,11 +401,12 @@ export default function App() {
         )}
       </div>
 
-      <footer className="mt-12 border-t border-[#ffe4ec] bg-white py-6">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-[#6c4652] sm:px-6">
+      <footer className="mt-12 border-t border-[#ffe4ec] bg-white py-6 transition-colors duration-200 dark:border-[#34222f] dark:bg-[#1e151c]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-[#6c4652] dark:text-[#cbb3be] sm:px-6">
           <span>
             Pro Sestřičky · Pro sestry · Kardiologie ({questionCounts.kardiologie} ot.),
-            Pediatrie ({questionCounts.pediatrie} ot.) a Primární péče ({questionCounts.primarni_pece} ot.)
+            Pediatrie ({questionCounts.pediatrie} ot.), Primární péče ({questionCounts.primarni_pece} ot.)
+            a Výchova ke zdraví ({questionCounts.vychova_ke_zdravi} ot.)
           </span>
           <span>Postup se ukládá v prohlížeči</span>
         </div>

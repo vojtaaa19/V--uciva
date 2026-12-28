@@ -6,15 +6,30 @@
     <title>Pro Sestřičky — Výukový trenažér pro sestry</title>
     <meta
       name="description"
-      content="Interaktivní výuková aplikace pro sestry: kardiologie (350 otázek a EKG atlas), pediatrie (500 otázek z 11 přednášek) a připravovaná primární péče."
+      content="Interaktivní výuková aplikace pro sestry: kardiologie (350 otázek a EKG atlas), pediatrie (500 otázek), primární péče (360 otázek) a výchova ke zdraví (240 otázek)."
     />
     <meta property="og:title" content="Pro Sestřičky — Výukový trenažér pro sestry" />
     <meta
       property="og:description"
-      content="Procvičování kardiologie i pediatrie pro sestry — jedna i více správných odpovědí, EKG záznamy, přehled okruhů a relaxační hra."
+      content="Procvičování kardiologie, pediatrie, primární péče i výchovy ke zdraví pro sestry — s tmavým režimem, přehledem okruhů a relaxační hrou."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('prosestricky_theme_v1');
+          if (t === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -22,7 +37,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#fffafc] text-[#2b151b] antialiased selection:bg-[#ffd6e0] selection:text-[#881337]">
+  <body class="bg-[#fffafc] text-[#2b151b] antialiased selection:bg-[#ffd6e0] selection:text-[#881337] dark:bg-[#140e13] dark:text-[#f7ebf0] dark:selection:bg-[#881337] dark:selection:text-[#ffe4ec]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
