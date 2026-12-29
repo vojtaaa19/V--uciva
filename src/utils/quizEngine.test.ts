@@ -36,16 +36,24 @@ function createSeededRng(seed: number): () => number {
   };
 }
 
-test('question bank has Kardiologie (350), Pediatrie (500), Primární péče (360), and Výchova ke zdraví (240), 1450 total', () => {
-  assert.equal(CARDIO_TOPICS.length, 5);
-  assert.equal(CARDIO_QUESTIONS.length, 350);
-  assert.equal(QUESTIONS_BY_SUBJECT.kardiologie.length, 350);
+test('question bank has Kardiologie (570), Pediatrie (500), Primární péče (360), and Výchova ke zdraví (240), 1670 total', () => {
+  assert.equal(CARDIO_TOPICS.length, 6);
+  assert.equal(CARDIO_QUESTIONS.length, 570);
+  assert.equal(QUESTIONS_BY_SUBJECT.kardiologie.length, 570);
 
+  const expectedCardioCounts: Record<string, number> = {
+    arytmie: 70,
+    hypertenze: 70,
+    ichs: 70,
+    insuficience: 70,
+    vysetrovaci: 70,
+    minule_testy: 220,
+  };
   for (const topic of CARDIO_TOPICS) {
     assert.equal(
       QUESTIONS_BY_TOPIC[topic.id].length,
-      70,
-      `Expected 70 questions for cardio topic ${topic.id}`,
+      expectedCardioCounts[topic.id],
+      `Expected ${expectedCardioCounts[topic.id]} questions for cardio topic ${topic.id}`,
     );
   }
 
@@ -103,11 +111,11 @@ test('question bank has Kardiologie (350), Pediatrie (500), Primární péče (3
     );
   }
 
-  assert.equal(TOPICS.length, 29);
-  assert.equal(ALL_QUESTIONS.length, 1450);
+  assert.equal(TOPICS.length, 30);
+  assert.equal(ALL_QUESTIONS.length, 1670);
 });
 
-test('all 1450 questions have unique IDs, valid options, valid correctIndices, images, and explanations', () => {
+test('all 1670 questions have unique IDs, valid options, valid correctIndices, images, and explanations', () => {
   const seen = new Set<string>();
   let cardioMulti = 0;
   let pedMulti = 0;
@@ -143,7 +151,7 @@ test('all 1450 questions have unique IDs, valid options, valid correctIndices, i
       else if (q.topic.startsWith('vkz_')) vkzMulti += 1;
       else cardioMulti += 1;
 
-      if (q.topic.startsWith('pp_') || q.topic.startsWith('vkz_')) {
+      if (q.topic.startsWith('pp_') || q.topic.startsWith('vkz_') || q.topic === 'minule_testy') {
         const match = q.question.match(/\(vyber\s+(\d+)/i);
         assert.ok(match, `Multi-select ${q.id} should specify (vyber N)`);
         assert.equal(Number(match[1]), q.correctIndices.length, `Count mismatch in ${q.id}`);
@@ -207,14 +215,14 @@ test('generateQuiz balances across topics for both Kardiologie and Pediatrie', (
     CARDIO_QUESTIONS,
     {
       selectedTopics: CARDIO_TOPICS.map((t) => t.id),
-      questionCount: 25,
+      questionCount: 30,
       filterMode: 'all',
       shuffleOptions: true,
     },
     [],
     createSeededRng(42),
   );
-  assert.equal(cardioGen.length, 25);
+  assert.equal(cardioGen.length, 30);
 
   const cardioCounts = new Map<string, number>();
   for (const q of cardioGen) {

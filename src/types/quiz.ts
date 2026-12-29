@@ -9,7 +9,8 @@ export type CardioTopicId =
   | 'hypertenze'
   | 'ichs'
   | 'insuficience'
-  | 'vysetrovaci';
+  | 'vysetrovaci'
+  | 'minule_testy';
 
 export type PediatrieTopicId =
   | 'ped_hospitalizace'
