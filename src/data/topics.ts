@@ -9,7 +9,7 @@ export const SUBJECTS: SubjectMeta[] = [
     heroDescription:
       'Vyber okruhy, zvol si počet otázek a spusť test přesně podle toho, co chceš dnes procvičit — včetně jedné i více správných odpovědí, skutečných EKG proužků a klinických obrázků z výuky.',
     subtitleSuffix: 'EKG atlas & testy',
-    sourceSummary: 'Přednášky, cvičení a dřívější testy z kardiologie',
+    sourceSummary: 'Přednášky, cvičení a minulé testy z kardiologie',
     hasEkg: true,
     accentHex: '#be123c',
   },
@@ -119,10 +119,10 @@ export const CARDIO_TOPICS: TopicMeta[] = [
     id: 'minule_testy',
     subject: 'kardiologie',
     order: 6,
-    title: 'Otázky z dřívějších testů',
-    shortTitle: 'Dřívější testy',
+    title: 'Otázky z minulých testů',
+    shortTitle: 'Minulé testy',
     description:
-      '220 ověřených otázek z dřívějších testů (VLS a poznámky) — EKG a AV bloky, FiS/FiK, koronarografie, markery, hypertenze, NYHA, LS/PS selhání a plicní edém.',
+      '220 ověřených otázek z minulých testů (VLS a poznámky) — EKG a AV bloky, FiS/FiK, koronarografie, markery, hypertenze, NYHA, LS/PS selhání a plicní edém.',
     sourceLabel: 'Interna — Kardiologie (VLS & poznámky)',
     accentHex: '#9f1239',
   },
